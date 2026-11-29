@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food test – 2 levels</title>
+<!--
+  3. ročník · Explore Together 1 · Unit 2 My favourite! (metodika ET1 Lekce 2, hodiny 1–8)
+  Písemná práce na 15–20 min, tisk A4: strana 1 = ★ s nápovědou, strana 2 = ★★ bez nápovědy, strana 3 = řešení + poznámka.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e6e0; color: #111; font: 12pt/1.3 Arial, Helvetica, sans-serif; }
+  .page { width: 210mm; height: 297mm; margin: 10px auto; background: #fff; padding: 10mm 12mm; break-after: page; overflow: hidden; display: flex; flex-direction: column; gap: 3.2mm; }
+  .page:last-child { break-after: auto; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #111; padding-bottom: 2mm; }
+  h1 { font-size: 19pt; margin: 0; }
+  .lvl { font-size: 13pt; font-weight: 700; border: 2px solid #111; border-radius: 8mm; padding: 0 4mm; }
+  .name { font-size: 12pt; }
+  h2 { font-size: 13pt; margin: 1.5mm 0 1mm; display: flex; justify-content: space-between; }
+  h2 .pts { font-weight: 400; font-size: 11pt; }
+  .words { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm 3mm; }
+  .words.hinted { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 2mm; }
+  .words.hinted .w { flex: 1 1 auto; padding: 1.5mm 1.2mm 2mm; }
+  .words.hinted .b { width: 4.6mm; }
+  .words.hinted .boxes { gap: .45mm; }
+  .w { border: 1.5px solid #888; border-radius: 3mm; padding: 1.5mm 1mm 2mm; text-align: center; }
+  .em { font-size: 30pt; line-height: 1.05; height: 11mm; display: flex; align-items: center; justify-content: center; }
+  .em svg { width: 11mm; height: 11mm; }
+  .boxes { display: flex; justify-content: center; gap: .6mm; margin-top: 1.5mm; }
+  .b { width: 5.2mm; height: 6.6mm; border: 1.3px solid #333; border-radius: 1mm; font: 700 12pt/6.3mm "Comic Sans MS", Arial, sans-serif; text-align: center; }
+  .b.g { background: #e6e6e6; }
+  .line { border-bottom: 1.5px solid #333; height: 7mm; margin: 1.5mm 1mm 0; }
+  .rows { display: flex; flex-direction: column; gap: 2.6mm; }
+  .row { display: flex; align-items: center; gap: 3mm; font-size: 14pt; }
+  .row .em { font-size: 22pt; height: auto; width: 9mm; }
+  .face { font-size: 20pt; width: 8mm; text-align: center; }
+  .gap { display: inline-block; border-bottom: 1.5px solid #333; min-width: 30mm; height: 1.1em; vertical-align: bottom; }
+  .gap.long { flex: 1; min-width: 0; }
+  .box2 { border: 1.5px dashed #777; border-radius: 3mm; padding: 1.5mm 3mm; font-size: 12pt; text-align: center; }
+  .tick { display: inline-block; width: 6mm; height: 6mm; border: 1.5px solid #333; border-radius: 1mm; vertical-align: middle; }
+  .score { margin-top: auto; display: flex; justify-content: space-between; border-top: 2px solid #111; padding-top: 2mm; font-size: 12pt; }
+  .note { font-size: 10.5pt; line-height: 1.35; }
+  .note h2 { font-size: 12pt; display: block; margin: 2mm 0 1mm; }
+  .note ul { margin: 0; padding-left: 5mm; }
+  .note td, .note th { border: 1px solid #999; padding: 1mm 2mm; text-align: left; }
+  .note table { border-collapse: collapse; width: 100%; }
+  @page { size: A4; margin: 0; }
+  @media print { body { background: #fff; } .page { margin: 0; } }
+  @media screen and (max-width: 840px) { .page { width: auto; height: auto; margin: 0 0 12px; } .words { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<section class="page" id="p1"></section>
+<section class="page" id="p2"></section>
+<section class="page note" id="p3"></section>
+<script>
+  const HAM = '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="44" ry="34" fill="#f2a0b2" stroke="#7a1f3d" stroke-width="3"/><ellipse cx="50" cy="54" rx="36" ry="26" fill="none" stroke="#fff3f5" stroke-width="6"/><ellipse cx="44" cy="50" rx="18" ry="12" fill="#e9839a"/></svg>';
+  // pattern: písmena = méně slyšitelná (předtištěná), _ = dítě doplní
+  const WORDS = [
+    ['pizza', '🍕', '__zz_'], ['juice', '🧃', '_ui_e'], ['onions', '🧅🧅', 'o_io__'], ['mushrooms', '🍄🍄', '__sh_oo__'], ['ham', HAM, '___'],
+    ['peppers', '🫑🫑', '__pp_r_'], ['soup', '🍲', '_ou_'], ['fish', '🐟', '__sh'], ['salad', '🥗', '___a_'], ['chicken', '🍗', 'ch_ck__'],
+  ];
+  WORDS.forEach(([w, , p]) => { if (p.length !== w.length || [...p].some((c, i) => c !== '_' && c !== w[i])) throw new Error('Bad pattern: ' + w); });
+  const LIKE = [['☺', 'cheese', '🧀'], ['☹', 'onions', '🧅'], ['☺', 'apples', '🍎'], ['☹', 'mushrooms', '🍄'], ['☺', 'chicken', '🍗']];
+  const FAV = [['food', 'pizza', '🍕'], ['drink', 'milk', '🥛'], ['drink', 'juice', '🧃'], ['food', 'soup', '🍲']];
+  const head = (lvl) => `<div class="top"><h1>Food test 🍽️</h1><span class="lvl">${lvl}</span></div>
+    <div class="name">Name: ....................................................... &nbsp; Date: ..................</div>`;
+  const score = (max) => `<div class="score"><span>Score: ........ / ${max}</span><span>☺ I can write food words. &nbsp; <span class="tick"></span></span></div>`;
+  const like = (f) => (f === '☺' ? 'like' : "don't like");
+
+  // ★ s nápovědou
+  document.getElementById('p1').innerHTML = `${head('★')}
+    <h2><span>1 Look and write the missing letters.</span> <span class="pts">/ 10</span></h2>
+    ${[WORDS.slice(0, 5), WORDS.slice(5)].map((row) => `<div class="words hinted">${row.map(([, e, p]) => `<div class="w"><div class="em">${e}</div><div class="boxes">${[...p].map((c) => `<span class="b ${c === '_' ? '' : 'g'}">${c === '_' ? '' : c}</span>`).join('')}</div></div>`).join('')}</div>`).join('')}
+    <h2><span>2 Look at the face. Write <i>like</i> or <i>don't like</i>.</span> <span class="pts">/ 5</span></h2>
+    <div class="box2">like &nbsp; · &nbsp; don't like &nbsp; &nbsp; ☺ = I like … &nbsp; ☹ = I don't like …</div>
+    <div class="rows">${LIKE.map(([f, w, e]) => `<div class="row"><span class="face">${f}</span><span class="em">${e}</span>I <span class="gap"></span> ${w}.</div>`).join('')}</div>
+    <h2><span>3 Look and write the word.</span> <span class="pts">/ 4</span></h2>
+    <div class="box2">pizza &nbsp; · &nbsp; milk &nbsp; · &nbsp; juice &nbsp; · &nbsp; soup</div>
+    <div class="rows">${FAV.map(([k, , e]) => `<div class="row"><span class="em">${e}</span>My favourite ${k} is <span class="gap"></span> .</div>`).join('')}</div>
+    <h2><span>4 And you? Write one word.</span> <span class="pts">/ 2</span></h2>
+    <div class="rows"><div class="row">My favourite food is <span class="gap long"></span> .</div><div class="row">I don't like <span class="gap long"></span> .</div></div>
+    ${score(21)}`;
+
+  // ★★ bez nápovědy
+  document.getElementById('p2').innerHTML = `${head('★★')}
+    <h2><span>1 Look and write the words.</span> <span class="pts">/ 10</span></h2>
+    <div class="words">${WORDS.map(([, e]) => `<div class="w"><div class="em">${e}</div><div class="line"></div></div>`).join('')}</div>
+    <h2><span>2 Look and write the sentences.</span> <span class="pts">/ 10</span></h2>
+    <div class="rows">${LIKE.map(([f, , e]) => `<div class="row"><span class="face">${f}</span><span class="em">${e}</span><span class="gap long"></span></div>`).join('')}</div>
+    <h2><span>3 Food or drink? Look and write.</span> <span class="pts">/ 8</span></h2>
+    <div class="rows">${FAV.map(([, , e]) => `<div class="row"><span class="em">${e}</span>My favourite <span class="gap"></span> is <span class="gap"></span> .</div>`).join('')}</div>
+    <h2><span>4 Write about you.</span> <span class="pts">/ 4</span></h2>
+    <div class="rows"><div class="row">My favourite food is <span class="gap long"></span></div><div class="row">My favourite drink is <span class="gap long"></span></div><div class="row">I like <span class="gap long"></span> &nbsp; I don't like <span class="gap long"></span></div></div>
+    ${score(32)}`;
+
+  // Řešení a poznámka (pro učitele)
+  document.getElementById('p3').innerHTML = `<div class="top"><h1>Food test – řešení a metodická poznámka</h1><span class="lvl">pro učitele</span></div>
+    <p><b>3. ročník</b> · Explore Together 1 · Unit 2 <i>My favourite!</i> (sada 1: pizza, juice, onions, mushrooms, ham, peppers · sada 2: soup, fish, salad, chicken · opakování: cheese, apples, milk) · <b>čas:</b> 15–20 min.</p>
+    <h2>Verze ★ – s nápovědou</h2>
+    <ul>
+      <li>Šedá políčka jsou předtištěná „hůř slyšitelná“ písmena: <b>zz</b> (pizza), <b>ui, e</b> (juice), <b>o, io</b> (onions), <b>sh, oo</b> (mushrooms), <b>pp, r</b> (peppers), <b>ou</b> (soup), <b>sh</b> (fish), druhé <b>a</b> (salad), <b>ch, ck</b> (chicken). Počet políček prozradí délku slova. Slovo <i>ham</i> je celé slyšitelné, proto bez nápovědy.</li>
+      <li>Cv. 2: dítě píše jen <i>like / don't like</i> (nabídka v rámečku), cv. 3 doplní slovo z nabídky, cv. 4 jedno vlastní slovo.</li>
+    </ul>
+    <h2>Verze ★★ – bez nápovědy (pro šikovnější děti, expertku)</h2>
+    <ul>
+      <li>Stejné obrázky a stejné pořadí jako ve verzi ★ – výsledky lze snadno porovnat.</li>
+      <li>Cv. 2 celá věta (1 b. like / don't like + 1 b. slovo), cv. 3 rozhodnout <i>food / drink</i> a doplnit slovo (2 × 1 b.), cv. 4 čtyři vlastní slova.</li>
+    </ul>
+    <h2>Řešení</h2>
+    <table>
+      <tr><th>Cv.</th><th>★</th><th>★★</th></tr>
+      <tr><td>1</td><td colspan="2">pizza, juice, onions, mushrooms, ham, peppers, soup, fish, salad, chicken</td></tr>
+      <tr><td>2</td><td>like · don't like · like · don't like · like</td><td>I like cheese. · I don't like onions. · I like apples. · I don't like mushrooms. · I like chicken.</td></tr>
+      <tr><td>3</td><td>pizza · milk · juice · soup</td><td>My favourite food is pizza. · … drink is milk. · … drink is juice. · … food is soup.</td></tr>
+      <tr><td>4</td><td colspan="2">vlastní odpovědi – uznat každé správně napsané jídlo / pití z lekce (i další známá slova: cheese, apples, tomatoes, milk, cake …)</td></tr>
+    </table>
+    <h2>Hodnocení (stejné procentní hranice pro obě verze)</h2>
+    <table>
+      <tr><th>Známka</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+      <tr><td>★ (21 b.)</td><td>21–19</td><td>18–15</td><td>14–11</td><td>10–7</td><td>6–0</td></tr>
+      <tr><td>★★ (32 b.)</td><td>32–29</td><td>28–23</td><td>22–17</td><td>16–11</td><td>10–0</td></tr>
+    </table>
+    <ul style="margin-top:2mm">
+      <li>Pravopis: ve cv. 1 je bod jen za celé správně napsané slovo; v ★ lze dát ½ b., chybí-li jedno písmeno.</li>
+      <li>Uvedení: nejdřív společně pojmenovat obrázky nahlas (Look! What's this?), pak ticho a samostatná práce. Pokyny přečíst a ukázat první příklad na tabuli.</li>
+      <li>Podpora: dítě, které potřebuje, smí mít na lavici wordcards jen ve verzi ★, nebo pokyny přečte učitelka česky.</li>
+    </ul>
+    <p style="color:#555;font-size:9.5pt;margin-top:auto">Vlastní zadání a ilustrace (emoji + kresba šunky), bez materiálů a textů z učebnice.</p>`;
+</script>
+</body>
+</html>
