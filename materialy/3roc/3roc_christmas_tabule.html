@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas in Britain</title>
+<!--
+  Metodická poznámka (pro učitele)
+  3. ročník · Vánoce v Británii · pondělní dvouhodinovka 14. 12. (interaktivní tabule, bez PC).
+  12 slov: Christmas tree, star, present, stocking, Father Christmas, reindeer, cracker, Christmas pudding, mince pie, robin,
+  snowman, bell + chunks I like … / I don't like … (navazuje na Unit 2 Food), Merry Christmas!
+  4 cvičení (záložky) po 13 kolech = každé dítě jde k tabuli jednou; jedno cvičení cca 6–8 min.
+    1 · Christmas words – L1: uslyší a přečte slovo, ťukne na obrázek. L2: vidí obrázek, napíše slovo.
+    2 · What's missing? – obrázky se ukážou, po ťuknutí na „Close your eyes!“ jeden zmizí. L1 vybírá ze 3 slov, L2 píše.
+    3 · Secret code – stejná obrázková šifra jako na pracovním listu (str. 2). L1 vybírá ze 3 slov, L2 Caesarova šifra (o písmeno zpět) – píše.
+    4 · I like / I don't like – obrázek + 😀/☹️, dítě vybere správnou větu (L2 má víc podobných vět).
+  Průběh: nahoře „Player 1 / 13“. Pořadí hráčů určit předem (seznam / losování). Dítě odpoví, třída ukáže palec nahoru / dolů,
+  po správné odpovědi učitel ťukne „Next player ▶“ – další dítě přichází až teď. ⭐ za správnou odpověď napoprvé; cíl 13 / 13.
+  Třída nenapovídá nahlas – jinak se hvězdička nepočítá. Chyba = zkouší znovu (bez hvězdičky).
+  ★ Level 1 pro většinu třídy, ★★ Level 2 pro expertku a zdatné kluky (lze přepnout i pro jednoho hráče a zpět).
+  🤝 Podpora: 💡 Help ukáže obrázkový slovníček; u psaní ukáže první písmena. Slabší dítě může jít s „pomocníkem“.
+  Hlas: britská angličtina prohlížeče (🔊, lze vypnout). Funguje offline, dotykem i myší. Obrázky vlastní (emoji / SVG).
+-->
+<style>
+  :root { --bg: #f4fbf6; --ink: #1d2b22; --card: #fff; --line: #cfe6d6; --accent: #2b9348; --red: #c9184a; --bad: #c0392b; --tab: #c9184a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 18px/1.3 "Segoe UI", Arial, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  header, nav, main { position: relative; z-index: 1; }
+  header { display: flex; align-items: center; gap: 8px; padding: clamp(6px, 1.2vh, 10px) 14px; flex-wrap: wrap; }
+  header h1 { font-size: clamp(18px, min(2.4vw, 4vh), 28px); margin: 0 auto 0 0; color: var(--red); }
+  .btn { border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; padding: clamp(5px, 1vh, 9px) 14px; font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; }
+  .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 14px clamp(4px, 1vh, 8px); }
+  .tab { border: 0; border-radius: 14px; padding: clamp(6px, 1.2vh, 10px) 14px; font: inherit; font-weight: 800; cursor: pointer; background: var(--card); color: var(--ink); min-height: 44px; box-shadow: 0 2px 5px rgba(0,0,0,.08); }
+  .tab.on { background: var(--tab); color: #fff; }
+  .player, .stars { font-size: clamp(18px, min(2.4vw, 4vh), 26px); font-weight: 800; white-space: nowrap; }
+  .player { background: var(--tab); color: #fff; border-radius: 14px; padding: 4px 12px; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: clamp(8px, 1.8vh, 16px); padding: 0 14px 14px; min-height: 0; overflow: auto; }
+  .task { font-size: clamp(20px, min(3.2vw, 5.4vh), 40px); font-weight: 800; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 28vw), 1fr)); gap: clamp(8px, 1.4vw, 16px); width: min(960px, 100%); }
+  .pic { background: var(--card); border: 3px solid var(--line); border-radius: 20px; padding: clamp(6px, 1.2vh, 12px); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; color: var(--ink); }
+  .ic { display: inline-flex; width: 1em; height: 1em; align-items: center; justify-content: center; font-size: clamp(50px, min(8vw, 13vh), 100px); line-height: 1; font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
+  .ic svg { width: 100%; height: 100%; }
+  .pic .lbl { font-weight: 700; font-size: clamp(14px, min(1.8vw, 3vh), 20px); min-height: 1.2em; }
+  .pic.ok { border-color: var(--accent); background: #d3f9d8; }
+  .pic.no { border-color: var(--bad); background: #ffe3e3; }
+  .pic.gap { border-style: dashed; cursor: default; }
+  .pic.gap .ic { visibility: hidden; }
+  .big { background: var(--card); border: 3px solid var(--line); border-radius: 24px; padding: clamp(8px, 1.6vh, 18px) clamp(18px, 3vw, 40px); display: flex; align-items: center; gap: clamp(10px, 2vw, 24px); }
+  .big .ic { font-size: clamp(80px, min(14vw, 22vh), 170px); }
+  .face { font-size: clamp(50px, min(10vw, 16vh), 120px); line-height: 1; font-family: "Segoe UI Emoji", sans-serif; }
+  .word { font-size: clamp(30px, min(5vw, 8vh), 64px); font-weight: 900; color: var(--red); }
+  .choices { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .choice { font: inherit; font-size: clamp(18px, min(2.8vw, 4.6vh), 34px); font-weight: 800; padding: clamp(8px, 1.4vh, 14px) clamp(14px, 2.2vw, 28px); border-radius: 16px; border: 3px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .choice:hover, .pic:hover { border-color: var(--accent); }
+  .choice.ok { background: #d3f9d8; border-color: var(--accent); color: #1b5e20; }
+  .choice.no { background: #ffe3e3; border-color: var(--bad); color: var(--bad); }
+  .choice.nextp { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .type { display: flex; gap: 10px; width: min(760px, 100%); }
+  .type input { flex: 1; min-width: 0; font: inherit; font-size: clamp(20px, min(3vw, 5vh), 34px); padding: 10px 14px; border-radius: 14px; border: 3px solid var(--line); background: var(--card); color: var(--ink); }
+  .msg { font-size: clamp(18px, min(2.6vw, 4.2vh), 30px); font-weight: 800; min-height: 1.3em; text-align: center; }
+  .msg.ok { color: var(--accent); } .msg.no { color: var(--bad); }
+  .hint { width: min(960px, 100%); background: #fff3bf; color: #5c4400; border-radius: 14px; padding: 8px 12px; font-size: clamp(14px, min(1.7vw, 2.8vh), 19px); display: none; text-align: center; }
+  .hint.show { display: block; }
+  .hint .w { display: inline-flex; align-items: center; gap: 4px; margin: 2px 8px; white-space: nowrap; }
+  .hint .w .ic { font-size: 28px; }
+  .code { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .code span { display: inline-flex; align-items: center; justify-content: center; width: clamp(44px, 6vw, 72px); height: clamp(44px, 6vw, 72px); border: 3px solid var(--line); border-radius: 12px; background: var(--card); font-size: clamp(26px, 4vw, 46px); font-weight: 900; font-family: "Segoe UI Symbol", "Segoe UI", sans-serif; }
+  .key { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; width: min(900px, 100%); }
+  .key div { background: #fff3bf; border-radius: 10px; text-align: center; padding: 4px 0; font-weight: 800; font-size: clamp(16px, 2.4vw, 28px); }
+  .key div b { display: block; font-family: "Segoe UI Symbol", sans-serif; }
+  .abc { font-family: Consolas, monospace; font-size: clamp(14px, 2vw, 24px); letter-spacing: .12em; background: #fff3bf; border-radius: 10px; padding: 6px 10px; text-align: center; }
+  .end { text-align: center; font-size: clamp(22px, min(3.5vw, 6vh), 44px); font-weight: 800; }
+  .locked .grid, .locked .choices:not(.nextrow), .locked form { pointer-events: none; }
+  .say { border: 0; background: none; font-size: clamp(26px, min(4vw, 6vh), 44px); cursor: pointer; }
+  .go { font-size: clamp(22px, 3vw, 36px); }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<header>
+  <h1>🎄 Christmas in Britain</h1>
+  <button class="btn on" data-level="1">★ Level 1</button>
+  <button class="btn" data-level="2">★★ Level 2</button>
+  <button class="btn" id="hintBtn">💡 Help</button>
+  <button class="btn on" id="voiceBtn">🔊</button>
+  <span class="player" id="player">👤 Player 1 / 13</span>
+  <span class="stars" id="stars">⭐ 0 / 13</span>
+</header>
+<nav class="tabs">
+  <button class="tab on" data-ex="words">1 · Christmas words</button>
+  <button class="tab" data-ex="missing">2 · What's missing?</button>
+  <button class="tab" data-ex="code">3 · Secret code</button>
+  <button class="tab" data-ex="like">4 · I like / I don't like</button>
+</nav>
+<main id="main"></main>
+<script>
+// Společné obrázky pro vánoční sadu 3. ročníku (hra, kartičky, pracovní listy).
+// Každé slovo: emoji (e) nebo vlastní SVG (s, viewBox 0 0 100 100).
+const XMAS = [
+  { w: 'Christmas tree', cz: 'vánoční stromek', e: '🎄' },
+  { w: 'star', cz: 'hvězda', e: '⭐' },
+  { w: 'present', cz: 'dárek', e: '🎁' },
+  { w: 'stocking', cz: 'punčocha na dárky', s: '<svg viewBox="0 0 100 100"><path d="M38 20 H66 V56 L74 70 Q82 90 60 92 H30 Q12 90 18 76 Q22 66 38 60 Z" fill="#d62828"/><path d="M18 76 Q12 90 30 92 H40 Q34 82 30 72 Q22 70 18 76 Z" fill="#2b9348"/><path d="M66 56 L74 70 Q66 74 60 66 Z" fill="#2b9348"/><rect x="34" y="6" width="36" height="18" rx="5" fill="#fff" stroke="#adb5bd" stroke-width="2"/><circle cx="70" cy="15" r="4" fill="#fff" stroke="#adb5bd" stroke-width="2"/><path d="M42 36 l4 6 h7 l-6 4 l2 7 l-6 -4 l-6 4 l2 -7 l-6 -4 h7 z" fill="#ffd43b"/></svg>' },
+  { w: 'Father Christmas', cz: 'Santa Claus (britsky Father Christmas)', e: '🎅' },
+  { w: 'reindeer', cz: 'sob', e: '🦌' },
+  { w: 'cracker', cz: 'vánoční „bouchací“ rolka', s: '<svg viewBox="0 0 100 100"><polygon points="30,42 22,48 22,52 30,58" fill="#b5172f"/><polygon points="70,42 78,48 78,52 70,58" fill="#b5172f"/><polygon points="23,49 4,34 4,66 23,51" fill="#d62828"/><polygon points="77,49 96,34 96,66 77,51" fill="#d62828"/><rect x="28" y="36" width="44" height="28" rx="5" fill="#d62828"/><rect x="36" y="36" width="5" height="28" fill="#ffd43b"/><rect x="59" y="36" width="5" height="28" fill="#ffd43b"/><path d="M50 41 l3 6 h6 l-5 4 l2 7 l-6 -4 l-6 4 l2 -7 l-5 -4 h6 z" fill="#fff"/><rect x="4" y="34" width="3" height="32" fill="#ffd43b"/><rect x="93" y="34" width="3" height="32" fill="#ffd43b"/></svg>' },
+  { w: 'Christmas pudding', cz: 'vánoční pudink', s: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="80" rx="44" ry="10" fill="#dee2e6"/><path d="M12 74 Q10 26 50 24 Q90 26 88 74 Z" fill="#7b3f1d"/><circle cx="30" cy="58" r="3" fill="#3b1a08"/><circle cx="46" cy="66" r="3" fill="#3b1a08"/><circle cx="64" cy="58" r="3" fill="#3b1a08"/><circle cx="74" cy="68" r="3" fill="#3b1a08"/><circle cx="24" cy="68" r="3" fill="#3b1a08"/><path d="M20 44 Q26 26 50 26 Q74 26 80 44 Q76 52 70 44 Q66 54 60 46 Q54 56 48 46 Q42 54 36 45 Q30 52 26 44 Q22 50 20 44 Z" fill="#fff8e7" stroke="#e9d8a6" stroke-width="1.5"/><path d="M50 22 Q38 8 28 16 Q38 18 40 26 Q46 20 50 22 Z" fill="#2b9348"/><path d="M50 22 Q62 8 72 16 Q62 18 60 26 Q54 20 50 22 Z" fill="#2b9348"/><circle cx="46" cy="22" r="4" fill="#d62828"/><circle cx="54" cy="22" r="4" fill="#d62828"/><circle cx="50" cy="16" r="4" fill="#d62828"/></svg>' },
+  { w: 'mince pie', cz: 'koláček s ovocnou náplní', s: '<svg viewBox="0 0 100 100"><path d="M14 56 H86 L76 84 H24 Z" fill="#e0a458" stroke="#a86b2d" stroke-width="2"/><path d="M24 62 V82 M34 62 V84 M44 62 V84 M56 62 V84 M66 62 V84 M76 62 V82" stroke="#a86b2d" stroke-width="2"/><ellipse cx="50" cy="56" rx="36" ry="12" fill="#f2c27b" stroke="#a86b2d" stroke-width="2"/><ellipse cx="50" cy="56" rx="28" ry="8" fill="#6b2d10"/><path d="M50 30 l7 13 h15 l-12 9 l5 14 l-15 -9 l-15 9 l5 -14 l-12 -9 h15 z" fill="#f2c27b" stroke="#a86b2d" stroke-width="2"/><circle cx="50" cy="48" r="1.5" fill="#fff"/><circle cx="44" cy="52" r="1.5" fill="#fff"/><circle cx="57" cy="53" r="1.5" fill="#fff"/></svg>' },
+  { w: 'robin', cz: 'červenka (pták)', s: '<svg viewBox="0 0 100 100"><path d="M30 58 L6 46 L10 64 Z" fill="#6b4226"/><ellipse cx="48" cy="58" rx="28" ry="24" fill="#8b5a2b"/><circle cx="64" cy="34" r="17" fill="#8b5a2b"/><ellipse cx="60" cy="50" rx="17" ry="19" fill="#f76707"/><circle cx="70" cy="30" r="3.5" fill="#111"/><circle cx="71" cy="29" r="1" fill="#fff"/><polygon points="79,32 92,35 79,39" fill="#495057"/><path d="M40 58 Q48 70 58 66" stroke="#6b4226" stroke-width="3" fill="none"/><path d="M44 80 V92 M54 80 V92 M40 92 H48 M50 92 H58" stroke="#e67700" stroke-width="3" stroke-linecap="round"/></svg>' },
+  { w: 'snowman', cz: 'sněhulák', e: '⛄' },
+  { w: 'bell', cz: 'zvonek', e: '🔔' },
+];
+
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const ROUNDS = 13;
+  const W = XMAS;
+  const ic = (it) => `<span class="ic">${it.s || it.e}</span>`;
+  const byWord = (w) => W.find((x) => x.w === w);
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = (a, n, not = []) => shuffle(a.filter((x) => !not.includes(x))).slice(0, n);
+  const norm = (s) => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' ]/g, '').replace(/\s+/g, ' ').trim();
+
+  // Šifra – stejné symboly jako na pracovním listu (str. 2) + pár písmen navíc, aby šlo zašifrovat víc slov
+  const KEY = [['A', '★'], ['B', '♥'], ['C', '◐'], ['D', '♪'], ['E', '●'], ['G', '✿'], ['H', '⌂'], ['I', '▲'], ['K', '✕'], ['L', '■'], ['M', '⊕'], ['N', '◆'], ['O', '☀'], ['P', '♣'], ['R', '☾'], ['S', '✚'], ['T', '♠'], ['W', '≈']];
+  const KEYL = KEY.map((k) => k[0]).join('');
+  const codable = W.filter((x) => [...x.w.toUpperCase().replace(/ /g, '')].every((c) => KEYL.includes(c))).map((x) => x.w);
+  const enc = (w) => [...w.toUpperCase()].map((c) => (c === ' ' ? ' ' : KEY.find((k) => k[0] === c)[1]));
+  const caesar = (w) => w.toUpperCase().replace(/[A-Z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 64) % 26 + 65));
+  // I like / I don't like (množné číslo)
+  const LIKE = [['mince pie', 'mince pies'], ['Christmas pudding', 'Christmas pudding'], ['cracker', 'crackers'], ['present', 'presents'], ['snowman', 'snowmen'], ['robin', 'robins'], ['reindeer', 'reindeer'], ['star', 'stars'], ['bell', 'bells'], ['stocking', 'stockings']];
+
+  let ex = 'words', level = 1, round = 0, stars = 0, firstTry = true, voice = true, deck = [], state = {};
+  let gbVoice = null;
+  function findVoice() { const v = speechSynthesis.getVoices(); gbVoice = v.find((x) => x.lang === 'en-GB' && /natural|online/i.test(x.name)) || v.find((x) => x.lang === 'en-GB') || v.find((x) => /^en/.test(x.lang)) || null; }
+  if ('speechSynthesis' in window) { findVoice(); speechSynthesis.onvoiceschanged = findVoice; }
+  function say(text) { if (!voice || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; if (gbVoice) u.voice = gbVoice; u.rate = 0.85; speechSynthesis.speak(u); }
+
+  // Balíček 13 kol bez dvou stejných za sebou
+  function makeDeck(items) {
+    for (let k = 0; k < 500; k++) {
+      let d = []; while (d.length < ROUNDS) d = d.concat(shuffle(items)); d = d.slice(0, ROUNDS);
+      if (d.every((x, i) => i === 0 || x !== d[i - 1])) return d;
+    }
+    return shuffle(items).concat(shuffle(items)).slice(0, ROUNDS);
+  }
+  function hud() { $('#player').textContent = `👤 Player ${Math.min(round + 1, ROUNDS)} / ${ROUNDS}`; $('#stars').textContent = `⭐ ${stars} / ${ROUNDS}`; }
+  function hintHTML() {
+    if (ex === 'code') return `<b>Picture code:</b> ${KEY.map(([l, s]) => `<span class="w">${s} = ${l}</span>`).join('')}`;
+    return W.map((x) => `<span class="w">${ic(x)} ${x.w}</span>`).join('');
+  }
+  function start(e) {
+    ex = e; round = 0; stars = 0;
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.ex === ex));
+    const pool = ex === 'code' ? codable : ex === 'like' ? LIKE.map((l) => l[0]) : W.map((x) => x.w);
+    deck = makeDeck(pool);
+    render();
+  }
+  function msg(text, ok) { const m = $('#msg'); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'no'); }
+  function correct(extra = '') {
+    if (firstTry) stars++;
+    hud();
+    msg((firstTry ? '⭐ Well done! ' : '✔ Good! ') + extra, true);
+    $('#main').classList.add('locked');
+    const last = round === ROUNDS - 1;
+    $('#next').innerHTML = `<button class="choice nextp go" id="nextBtn">${last ? '🏁 Finish' : 'Next player ▶'}</button>`;
+    $('#nextBtn').onclick = () => { round++; if (round >= ROUNDS) finish(); else render(); };
+  }
+  function wrong(text) { firstTry = false; msg(text || '✗ Try again!', false); }
+  function frame(body) {
+    $('#main').classList.remove('locked');
+    $('#main').innerHTML = body + `<div class="msg" id="msg"></div><div class="choices nextrow" id="next"></div><div class="hint" id="hint">${hintHTML()}</div>`;
+    if ($('#hintBtn').classList.contains('on')) $('#hint').classList.add('show');
+    hud();
+  }
+  function typeForm(answer, help) {
+    const f = $('#tf'); const inp = f.querySelector('input'); inp.focus();
+    f.onsubmit = (ev) => {
+      ev.preventDefault();
+      const v = norm(inp.value); if (!v) return;
+      if (v === norm(answer)) { inp.style.borderColor = 'var(--accent)'; say(answer); correct(answer); }
+      else { inp.style.borderColor = 'var(--bad)'; wrong('✗ Try again! ' + (help || '')); }
+    };
+  }
+  const typeBox = (ph) => `<form class="type" id="tf" autocomplete="off"><input placeholder="${ph}" autocapitalize="off" spellcheck="false"><button class="choice">OK</button></form>`;
+  const firstLetters = (w) => w.split(' ').map((p) => p[0] + p.slice(1).replace(/./g, '_')).join(' ');
+
+  function render() {
+    firstTry = true; state = {};
+    const target = deck[round];
+    if (ex === 'words') {
+      const it = byWord(target);
+      if (level === 1) {
+        const opts = shuffle([it, ...pick(W, 5, [it])]);
+        frame(`<div class="task">Find: <span class="word">${it.w}</span> <button class="say" id="sayBtn">🔊</button></div>
+          <div class="grid">${opts.map((o) => `<button class="pic" data-w="${o.w}">${ic(o)}</button>`).join('')}</div>`);
+        say(it.w);
+        $('#sayBtn').onclick = () => say(it.w);
+        document.querySelectorAll('.pic').forEach((b) => b.onclick = () => {
+          if (b.dataset.w === it.w) { b.classList.add('ok'); say("Yes! It's a " + it.w); correct(`It's a ${it.w}.`); } else { b.classList.add('no'); wrong(); }
+        });
+      } else {
+        frame(`<div class="task">What's this? Write.</div><div class="big">${ic(it)}</div>${typeBox('Write the word…')}`);
+        typeForm(it.w, `(${firstLetters(it.w)})`);
+      }
+    } else if (ex === 'missing') {
+      const it = byWord(target);
+      const six = shuffle([it, ...pick(W, 5, [it])]);
+      frame(`<div class="task">Look! Then close your eyes. 🙈</div>
+        <div class="grid">${six.map((o) => `<div class="pic" data-w="${o.w}">${ic(o)}<span class="lbl">${level === 1 ? o.w : ''}</span></div>`).join('')}</div>
+        <div class="choices" id="act"><button class="choice nextp" id="hide">🙈 Close your eyes!</button></div>`);
+      $('#hide').onclick = () => {
+        const cell = [...document.querySelectorAll('.pic')].find((p) => p.dataset.w === it.w);
+        cell.classList.add('gap'); cell.querySelector('.lbl').textContent = '?';
+        say("Open your eyes! What's missing?");
+        if (level === 1) {
+          const opts = shuffle([it.w, ...pick(six.map((o) => o.w), 1, [it.w]), ...pick(W.map((o) => o.w), 1, six.map((o) => o.w))]);
+          $('#act').innerHTML = `<div class="task" style="width:100%">What's missing?</div>` + opts.map((o) => `<button class="choice" data-w="${o}">${o}</button>`).join('');
+          $('#act').querySelectorAll('.choice').forEach((b) => b.onclick = () => {
+            if (b.dataset.w === it.w) { b.classList.add('ok'); cell.classList.remove('gap'); say(`The ${it.w}!`); correct(`The ${it.w}!`); } else { b.classList.add('no'); wrong(); }
+          });
+        } else {
+          $('#act').outerHTML = `<div class="task">What's missing? Write.</div>${typeBox('Write the word…')}`;
+          typeForm(it.w, `(${firstLetters(it.w)})`);
+          const f = $('#tf'); const old = f.onsubmit; f.onsubmit = (ev) => { old(ev); if ($('#main').classList.contains('locked')) cell.classList.remove('gap'); };
+        }
+      };
+    } else if (ex === 'code') {
+      const it = byWord(target);
+      if (level === 1) {
+        const opts = shuffle([it.w, ...pick(codable, 2, [it.w])]);
+        frame(`<div class="task">🔐 Father Christmas sent a secret word!</div>
+          <div class="key">${KEY.map(([l, s]) => `<div><b>${s}</b>${l}</div>`).join('')}</div>
+          <div class="code">${enc(it.w).map((c) => `${c === ' ' ? '<i style="width:20px"></i>' : '<span>' + c + '</span>'}`).join('')}</div>
+          <div class="choices">${opts.map((o) => `<button class="choice" data-w="${o}">${o}</button>`).join('')}</div>`);
+        document.querySelectorAll('.choices:not(.nextrow) .choice').forEach((b) => b.onclick = () => {
+          if (b.dataset.w === it.w) { b.classList.add('ok'); say(it.w); correct(it.w.toUpperCase() + '!'); } else { b.classList.add('no'); wrong(); }
+        });
+      } else {
+        frame(`<div class="task">🔐 Caesar code: go back one letter!</div>
+          <div class="abc">A ← B ← C ← D ← E ← F ← G … Y ← Z ← A</div>
+          <div class="code">${[...caesar(it.w)].map((c) => `<span style="font-family:Consolas,monospace">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</div>
+          ${typeBox('Write the secret word…')}`);
+        typeForm(it.w, `(${firstLetters(it.w)})`);
+      }
+    } else if (ex === 'like') {
+      const [w, pl] = LIKE.find((l) => l[0] === target);
+      const it = byWord(w); const likes = Math.random() < 0.5;
+      const right = likes ? `I like ${pl}.` : `I don't like ${pl}.`;
+      const other = likes ? `I don't like ${pl}.` : `I like ${pl}.`;
+      let opts = [right, other];
+      if (level === 2) { const o2 = LIKE.filter((l) => l[0] !== w); const x = o2[Math.floor(Math.random() * o2.length)][1]; opts.push(likes ? `I like ${x}.` : `I don't like ${x}.`, likes ? `I likes ${pl}.` : `I doesn't like ${pl}.`); }
+      opts = shuffle(opts);
+      frame(`<div class="task">Look and say.</div>
+        <div class="big">${ic(it)}<span class="face">${likes ? '😀' : '☹️'}</span></div>
+        <div class="choices">${opts.map((o) => `<button class="choice" data-s="${o}">${o}</button>`).join('')}</div>`);
+      document.querySelectorAll('.choices:not(.nextrow) .choice').forEach((b) => b.onclick = () => {
+        if (b.dataset.s === right) { b.classList.add('ok'); say(right); correct(''); } else { b.classList.add('no'); wrong(); }
+      });
+    }
+  }
+  function finish() {
+    $('#main').classList.remove('locked');
+    const all = stars === ROUNDS;
+    $('#main').innerHTML = `<div class="end">${all ? '🏆' : '🎉'} ${stars} / ${ROUNDS} ⭐<br>${all ? 'Super class!' : 'Well done, class!'}<br><span style="color:var(--red)">Merry Christmas! 🎄</span></div>
+      <div class="choices"><button class="choice nextp" id="again">↻ Play again</button></div>`;
+    say('Well done! Merry Christmas!');
+    $('#again').onclick = () => start(ex);
+    $('#player').textContent = '🏁 Finished';
+  }
+  document.querySelectorAll('.tab').forEach((t) => t.onclick = () => start(t.dataset.ex));
+  document.querySelectorAll('[data-level]').forEach((b) => b.onclick = () => {
+    level = +b.dataset.level; document.querySelectorAll('[data-level]').forEach((x) => x.classList.toggle('on', x === b));
+    if (round < ROUNDS && !$('#main').classList.contains('locked')) render();
+  });
+  $('#hintBtn').onclick = () => { $('#hintBtn').classList.toggle('on'); const h = $('#hint'); if (h) h.classList.toggle('show', $('#hintBtn').classList.contains('on')); };
+  $('#voiceBtn').onclick = () => { voice = !voice; $('#voiceBtn').classList.toggle('on', voice); $('#voiceBtn').textContent = voice ? '🔊' : '🔇'; if (!voice) speechSynthesis.cancel(); };
+
+  // Sníh (jemný, nevadí čitelnosti)
+  const cv = $('#snow'), cx = cv.getContext('2d'); let flakes = [];
+  function size() { cv.width = innerWidth; cv.height = innerHeight; flakes = Array.from({ length: 60 }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: 1 + Math.random() * 3, v: .3 + Math.random() * .8 })); }
+  addEventListener('resize', size); size();
+  (function snow() { cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = 'rgba(160,190,210,.55)'; for (const f of flakes) { f.y += f.v; f.x += Math.sin(f.y / 30) * .3; if (f.y > cv.height) { f.y = -5; f.x = Math.random() * cv.width; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill(); } requestAnimationFrame(snow); })();
+
+  window.__game = { start, get state() { return { ex, level, round, stars, deck, codable }; } };
+  start('words');
+})();
+</script>
+</body>
+</html>
