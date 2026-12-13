@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Tree Race – 2 teams</title>
+<!--
+  Metodická poznámka (pro učitele)
+  3. ročník · Vánoce v Británii · hra na interaktivní tabuli pro 2 týmy (13 dětí = 7 + 6), cca 10–15 min.
+  Slova (15, stejná jako pracovní listy): Christmas tree, star, present, stocking, Father Christmas, reindeer, cracker,
+  Christmas pudding, mince pie, snowman, bell, turkey, candle, angel, snowflake + I like … / I don't like …
+  Princip: týmy Reindeer 🦌 a Snowman ⛄ se střídají. Za každou správnou odpověď si tým ozdobí svůj stromeček jednou koulí.
+  Na konci vyhrává tým s víc ozdobami (při shodě vyhrávají oba – Merry Christmas!).
+  Počet kol: 14 (každý hráč jednou; v týmu se 6 dětmi jde jeden hráč dvakrát – např. ten, kdo pomáhal) nebo 20 / 10.
+  Typy úkolů se střídají náhodně: 🔊 Listen and find (jen poslech) · 👀 Find the picture · ❓ What's this? · 🔐 Secret code · 😀 I like / I don't like.
+  ★ Level 1: výběr z možností. ★★ Level 2: psaní slova / Caesarova šifra / těžší věty – lze přepnout i pro jednoho hráče.
+  🎁 Steal (zapnuto): když hráč odpoví špatně, může odpovídat hráč druhého týmu a ozdobu získat on. Pak hra pokračuje normálně.
+  Fair play pravidla (říct předem): k tabuli jde jen hráč na řadě; tým radí jen šeptem a jen když hráč řekne „Help, please!“
+  (pak se ozdoba nepočítá dvakrát – je jen jedna); kdo křičí nebo napovídá druhému týmu, tým přijde o tah. Hraje se tiše – vyhrává i chování.
+  Diferenciace: slabší hráč může jít s „pomocníkem“ z týmu nebo zvolit 💡 Help (obrázkový slovníček); expertka a zdatní hrají ★★.
+  Funguje offline, dotykem i myší; hlas = britská angličtina prohlížeče (🔊 lze vypnout). Obrázky vlastní (emoji / SVG).
+-->
+<style>
+  :root { --bg: #f4fbf6; --ink: #1d2b22; --card: #fff; --line: #cfe6d6; --accent: #2b9348; --red: #c9184a; --bad: #c0392b;
+          --t0: #b5172f; --t1: #1971c2; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 18px/1.3 "Segoe UI", Arial, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  header, .arena { position: relative; z-index: 1; }
+  header { display: flex; align-items: center; gap: 8px; padding: clamp(6px, 1.2vh, 10px) 14px; flex-wrap: wrap; }
+  header h1 { font-size: clamp(18px, min(2.4vw, 4vh), 28px); margin: 0 auto 0 0; color: var(--red); }
+  .btn { border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; padding: clamp(5px, 1vh, 9px) 12px; font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; }
+  .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .round { font-weight: 800; font-size: clamp(16px, 2vw, 24px); white-space: nowrap; }
+  .arena { flex: 1; display: grid; grid-template-columns: minmax(150px, 22vw) 1fr minmax(150px, 22vw); gap: 10px; padding: 0 10px 10px; min-height: 0; }
+  .team { background: var(--card); border: 4px solid var(--line); border-radius: 22px; display: flex; flex-direction: column; align-items: center; padding: 8px; min-height: 0; transition: .2s; }
+  .team h2 { margin: 0; font-size: clamp(16px, 2vw, 26px); text-align: center; }
+  .team .score { font-size: clamp(22px, 3.2vw, 44px); font-weight: 900; }
+  .team svg { width: 100%; flex: 1; min-height: 0; }
+  .team.t0 h2, .team.t0 .score { color: var(--t0); } .team.t1 h2, .team.t1 .score { color: var(--t1); }
+  .team.active.t0 { border-color: var(--t0); box-shadow: 0 0 0 6px rgba(181,23,47,.18); }
+  .team.active.t1 { border-color: var(--t1); box-shadow: 0 0 0 6px rgba(25,113,194,.18); }
+  .team .turn { visibility: hidden; font-weight: 900; color: #fff; border-radius: 12px; padding: 2px 10px; font-size: clamp(14px, 1.6vw, 20px); }
+  .team.active .turn { visibility: visible; }
+  .t0 .turn { background: var(--t0); } .t1 .turn { background: var(--t1); }
+  .bauble { transition: transform .4s; transform-box: fill-box; transform-origin: center; }
+  .bauble.pop { animation: pop .6s; }
+  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.4); } 100% { transform: scale(1); } }
+  main { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: clamp(8px, 1.6vh, 14px); min-height: 0; overflow: auto; }
+  .who { font-size: clamp(18px, 2.4vw, 30px); font-weight: 900; color: #fff; border-radius: 16px; padding: 4px 16px; }
+  .who.t0 { background: var(--t0); } .who.t1 { background: var(--t1); }
+  .task { font-size: clamp(20px, min(3vw, 5vh), 38px); font-weight: 800; text-align: center; }
+  .word { font-size: clamp(28px, min(4.6vw, 7.5vh), 60px); font-weight: 900; color: var(--red); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1vw, 12px); width: min(620px, 100%); }
+  .pic { background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: clamp(4px, 1vh, 10px); cursor: pointer; display: flex; justify-content: center; font: inherit; }
+  .ic { display: inline-flex; width: 1em; height: 1em; align-items: center; justify-content: center; font-size: clamp(44px, min(7vw, 11vh), 92px); line-height: 1; font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
+  .ic svg { width: 100%; height: 100%; }
+  .big .ic { font-size: clamp(80px, min(13vw, 20vh), 160px); }
+  .big { background: var(--card); border: 3px solid var(--line); border-radius: 24px; padding: 8px 28px; display: flex; align-items: center; gap: 18px; }
+  .face { font-size: clamp(50px, min(9vw, 14vh), 110px); font-family: "Segoe UI Emoji", sans-serif; line-height: 1; }
+  .pic.ok, .choice.ok { border-color: var(--accent); background: #d3f9d8; }
+  .pic.no, .choice.no { border-color: var(--bad); background: #ffe3e3; }
+  .choices { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .choice { font: inherit; font-size: clamp(18px, min(2.6vw, 4.4vh), 32px); font-weight: 800; padding: clamp(6px, 1.2vh, 12px) clamp(12px, 2vw, 24px); border-radius: 16px; border: 3px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .choice.go { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .type { display: flex; gap: 10px; width: min(620px, 100%); }
+  .type input { flex: 1; min-width: 0; font: inherit; font-size: clamp(20px, min(3vw, 5vh), 34px); padding: 8px 12px; border-radius: 14px; border: 3px solid var(--line); }
+  .msg { font-size: clamp(18px, min(2.4vw, 4vh), 30px); font-weight: 800; min-height: 1.3em; text-align: center; }
+  .msg.ok { color: var(--accent); } .msg.no { color: var(--bad); }
+  .code { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .code span { display: inline-flex; align-items: center; justify-content: center; width: clamp(40px, 5vw, 64px); height: clamp(40px, 5vw, 64px); border: 3px solid var(--line); border-radius: 12px; background: var(--card); font-size: clamp(24px, 3.4vw, 42px); font-weight: 900; font-family: "Segoe UI Symbol", "Segoe UI", sans-serif; }
+  .code i { width: 16px; }
+  .key { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; width: min(640px, 100%); }
+  .key div { background: #fff3bf; border-radius: 8px; text-align: center; padding: 2px 0; font-weight: 800; font-size: clamp(13px, 1.8vw, 22px); }
+  .key div b { display: block; font-family: "Segoe UI Symbol", sans-serif; }
+  .abc { font-family: Consolas, monospace; font-size: clamp(14px, 1.8vw, 22px); background: #fff3bf; border-radius: 10px; padding: 4px 10px; }
+  .hint { width: min(680px, 100%); background: #fff3bf; color: #5c4400; border-radius: 14px; padding: 6px 10px; font-size: clamp(13px, 1.5vw, 17px); display: none; text-align: center; }
+  .hint.show { display: block; }
+  .hint .w { display: inline-flex; align-items: center; gap: 3px; margin: 1px 6px; white-space: nowrap; }
+  .hint .w .ic { font-size: 24px; }
+  .locked .grid, .locked .choices.ans, .locked form { pointer-events: none; }
+  .say { border: 0; background: none; font-size: clamp(26px, min(4vw, 6vh), 44px); cursor: pointer; }
+  .start { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .start .rules { background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: 10px 18px; font-size: clamp(15px, 1.8vw, 22px); text-align: left; }
+  .end { text-align: center; font-size: clamp(24px, min(3.6vw, 6vh), 46px); font-weight: 900; }
+  @media (max-width: 760px) { .arena { grid-template-columns: 1fr 1fr; } main { grid-column: 1 / -1; grid-row: 1; } body { overflow: auto; height: auto; } }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<header>
+  <h1>🎄 Christmas Tree Race</h1>
+  <button class="btn on" data-level="1">★ Level 1</button>
+  <button class="btn" data-level="2">★★ Level 2</button>
+  <button class="btn" id="hintBtn">💡 Help</button>
+  <button class="btn on" id="stealBtn">🎁 Steal</button>
+  <button class="btn on" id="voiceBtn">🔊</button>
+  <span class="round" id="round"></span>
+</header>
+<div class="arena">
+  <section class="team t0" id="team0"><span class="turn">▶ Your turn!</span><h2>🦌 Team Reindeer</h2><div class="score" id="score0">0</div><div class="treebox" id="tree0" style="flex:1;width:100%;display:flex;min-height:0"></div></section>
+  <main id="main"></main>
+  <section class="team t1" id="team1"><span class="turn">▶ Your turn!</span><h2>⛄ Team Snowman</h2><div class="score" id="score1">0</div><div class="treebox" id="tree1" style="flex:1;width:100%;display:flex;min-height:0"></div></section>
+</div>
+<script>
+// Společné obrázky pro vánoční sadu 3. ročníku (hra, kartičky, pracovní listy).
+// Každé slovo: emoji (e) nebo vlastní SVG (s, viewBox 0 0 100 100).
+const XMAS = [
+  { w: 'Christmas tree', cz: 'vánoční stromek', e: '🎄' },
+  { w: 'star', cz: 'hvězda', e: '⭐' },
+  { w: 'present', cz: 'dárek', e: '🎁' },
+  { w: 'stocking', cz: 'punčocha na dárky', s: '<svg viewBox="0 0 100 100"><path d="M38 20 H66 V56 L74 70 Q82 90 60 92 H30 Q12 90 18 76 Q22 66 38 60 Z" fill="#d62828"/><path d="M18 76 Q12 90 30 92 H40 Q34 82 30 72 Q22 70 18 76 Z" fill="#2b9348"/><path d="M66 56 L74 70 Q66 74 60 66 Z" fill="#2b9348"/><rect x="34" y="6" width="36" height="18" rx="5" fill="#fff" stroke="#adb5bd" stroke-width="2"/><circle cx="70" cy="15" r="4" fill="#fff" stroke="#adb5bd" stroke-width="2"/><path d="M42 36 l4 6 h7 l-6 4 l2 7 l-6 -4 l-6 4 l2 -7 l-6 -4 h7 z" fill="#ffd43b"/></svg>' },
+  { w: 'Father Christmas', cz: 'Santa Claus (britsky Father Christmas)', e: '🎅' },
+  { w: 'reindeer', cz: 'sob', e: '🦌' },
+  { w: 'cracker', cz: 'vánoční „bouchací“ rolka', s: '<svg viewBox="0 0 100 100"><polygon points="30,42 22,48 22,52 30,58" fill="#b5172f"/><polygon points="70,42 78,48 78,52 70,58" fill="#b5172f"/><polygon points="23,49 4,34 4,66 23,51" fill="#d62828"/><polygon points="77,49 96,34 96,66 77,51" fill="#d62828"/><rect x="28" y="36" width="44" height="28" rx="5" fill="#d62828"/><rect x="36" y="36" width="5" height="28" fill="#ffd43b"/><rect x="59" y="36" width="5" height="28" fill="#ffd43b"/><path d="M50 41 l3 6 h6 l-5 4 l2 7 l-6 -4 l-6 4 l2 -7 l-5 -4 h6 z" fill="#fff"/><rect x="4" y="34" width="3" height="32" fill="#ffd43b"/><rect x="93" y="34" width="3" height="32" fill="#ffd43b"/></svg>' },
+  { w: 'Christmas pudding', cz: 'vánoční pudink', s: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="80" rx="44" ry="10" fill="#dee2e6"/><path d="M12 74 Q10 26 50 24 Q90 26 88 74 Z" fill="#7b3f1d"/><circle cx="30" cy="58" r="3" fill="#3b1a08"/><circle cx="46" cy="66" r="3" fill="#3b1a08"/><circle cx="64" cy="58" r="3" fill="#3b1a08"/><circle cx="74" cy="68" r="3" fill="#3b1a08"/><circle cx="24" cy="68" r="3" fill="#3b1a08"/><path d="M20 44 Q26 26 50 26 Q74 26 80 44 Q76 52 70 44 Q66 54 60 46 Q54 56 48 46 Q42 54 36 45 Q30 52 26 44 Q22 50 20 44 Z" fill="#fff8e7" stroke="#e9d8a6" stroke-width="1.5"/><path d="M50 22 Q38 8 28 16 Q38 18 40 26 Q46 20 50 22 Z" fill="#2b9348"/><path d="M50 22 Q62 8 72 16 Q62 18 60 26 Q54 20 50 22 Z" fill="#2b9348"/><circle cx="46" cy="22" r="4" fill="#d62828"/><circle cx="54" cy="22" r="4" fill="#d62828"/><circle cx="50" cy="16" r="4" fill="#d62828"/></svg>' },
+  { w: 'mince pie', cz: 'koláček s ovocnou náplní', s: '<svg viewBox="0 0 100 100"><path d="M14 56 H86 L76 84 H24 Z" fill="#e0a458" stroke="#a86b2d" stroke-width="2"/><path d="M24 62 V82 M34 62 V84 M44 62 V84 M56 62 V84 M66 62 V84 M76 62 V82" stroke="#a86b2d" stroke-width="2"/><ellipse cx="50" cy="56" rx="36" ry="12" fill="#f2c27b" stroke="#a86b2d" stroke-width="2"/><ellipse cx="50" cy="56" rx="28" ry="8" fill="#6b2d10"/><path d="M50 30 l7 13 h15 l-12 9 l5 14 l-15 -9 l-15 9 l5 -14 l-12 -9 h15 z" fill="#f2c27b" stroke="#a86b2d" stroke-width="2"/><circle cx="50" cy="48" r="1.5" fill="#fff"/><circle cx="44" cy="52" r="1.5" fill="#fff"/><circle cx="57" cy="53" r="1.5" fill="#fff"/></svg>' },
+  { w: 'robin', cz: 'červenka (pták)', s: '<svg viewBox="0 0 100 100"><path d="M30 58 L6 46 L10 64 Z" fill="#6b4226"/><ellipse cx="48" cy="58" rx="28" ry="24" fill="#8b5a2b"/><circle cx="64" cy="34" r="17" fill="#8b5a2b"/><ellipse cx="60" cy="50" rx="17" ry="19" fill="#f76707"/><circle cx="70" cy="30" r="3.5" fill="#111"/><circle cx="71" cy="29" r="1" fill="#fff"/><polygon points="79,32 92,35 79,39" fill="#495057"/><path d="M40 58 Q48 70 58 66" stroke="#6b4226" stroke-width="3" fill="none"/><path d="M44 80 V92 M54 80 V92 M40 92 H48 M50 92 H58" stroke="#e67700" stroke-width="3" stroke-linecap="round"/></svg>' },
+  { w: 'snowman', cz: 'sněhulák', e: '⛄' },
+  { w: 'bell', cz: 'zvonek', e: '🔔' },
+  { w: 'turkey', cz: 'krocan (pečený, vánoční oběd)', s: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="80" rx="47" ry="12" fill="#dee2e6"/><ellipse cx="50" cy="78" rx="39" ry="8" fill="#f8f9fa"/><circle cx="14" cy="74" r="5" fill="#2b9348"/><circle cx="86" cy="74" r="5" fill="#2b9348"/><circle cx="20" cy="78" r="3" fill="#d62828"/><circle cx="80" cy="78" r="3" fill="#d62828"/><path d="M16 68 Q14 30 50 28 Q86 30 84 68 Q50 78 16 68 Z" fill="#c8752a"/><path d="M28 46 Q40 34 60 36" stroke="#eaa35e" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="58" rx="15" ry="10" transform="rotate(35 22 58)" fill="#a85a1c"/><ellipse cx="78" cy="58" rx="15" ry="10" transform="rotate(-35 78 58)" fill="#a85a1c"/><path d="M14 48 L6 38" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M86 48 L94 38" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="5" cy="36" r="5" fill="#fff" stroke="#adb5bd" stroke-width="1.5"/><circle cx="95" cy="36" r="5" fill="#fff" stroke="#adb5bd" stroke-width="1.5"/></svg>' },
+  { w: 'candle', cz: 'svíčka', e: '🕯️' },
+  { w: 'angel', cz: 'anděl', e: '👼' },
+  { w: 'snowflake', cz: 'sněhová vločka', e: '❄️' },
+];
+
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const W = XMAS.filter((x) => x.w !== 'robin');
+  const TEAMS = ['Team Reindeer', 'Team Snowman'];
+  const ic = (it) => `<span class="ic">${it.s || it.e}</span>`;
+  const byWord = (w) => W.find((x) => x.w === w);
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = (a, n, not = []) => shuffle(a.filter((x) => !not.includes(x))).slice(0, n);
+  const norm = (s) => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' ]/g, '').replace(/\s+/g, ' ').trim();
+  const firstLetters = (w) => w.split(' ').map((p) => p[0] + p.slice(1).replace(/./g, '_')).join(' ');
+
+  const KEY = [['A', '★'], ['B', '♥'], ['C', '◐'], ['D', '♪'], ['E', '●'], ['F', '◎'], ['G', '✿'], ['H', '⌂'], ['I', '▲'], ['K', '✕'], ['L', '■'], ['M', '⊕'], ['N', '◆'], ['O', '☀'], ['P', '♣'], ['R', '☾'], ['S', '✚'], ['T', '♠'], ['W', '≈']];
+  const KEYL = KEY.map((k) => k[0]).join('');
+  const codable = W.filter((x) => [...x.w.toUpperCase().replace(/ /g, '')].every((c) => KEYL.includes(c))).map((x) => x.w);
+  const enc = (w) => [...w.toUpperCase()].map((c) => (c === ' ' ? ' ' : KEY.find((k) => k[0] === c)[1]));
+  const caesar = (w) => w.toUpperCase().replace(/[A-Z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 64) % 26 + 65));
+  const LIKE = [['mince pie', 'mince pies'], ['Christmas pudding', 'Christmas pudding'], ['turkey', 'turkey'], ['cracker', 'crackers'], ['present', 'presents'], ['snowman', 'snowmen'], ['candle', 'candles'], ['star', 'stars'], ['snowflake', 'snowflakes'], ['angel', 'angels'], ['stocking', 'stockings'], ['bell', 'bells']];
+  const TYPES = ['listen', 'find', 'what', 'code', 'like'];
+
+  let level = 1, steal = true, voice = true, total = 14, round = 0, turn = 0, answering = 0, score = [0, 0], tries = 0, qtypes = [], targets = [], phase = 'start';
+  let gbVoice = null;
+  function findVoice() { const v = speechSynthesis.getVoices(); gbVoice = v.find((x) => x.lang === 'en-GB' && /natural|online/i.test(x.name)) || v.find((x) => x.lang === 'en-GB') || v.find((x) => /^en/.test(x.lang)) || null; }
+  if ('speechSynthesis' in window) { findVoice(); speechSynthesis.onvoiceschanged = findVoice; }
+  function say(t) { if (!voice || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; if (gbVoice) u.voice = gbVoice; u.rate = 0.85; speechSynthesis.speak(u); }
+
+  // ---------- Stromeček s ozdobami ----------
+  const COLORS = ['#e03131', '#f59f00', '#1c7ed6', '#ae3ec9', '#37b24d', '#f76707', '#d6336c', '#1098ad', '#fab005', '#7048e8'];
+  function slots(n) {
+    // rozmístění ozdob po řádcích stromu (shora dolů)
+    const rows = []; let left = n, r = 1;
+    while (left > 0) { const k = Math.min(left, r + 1); rows.push(k); left -= k; r++; }
+    const pts = []; const H = rows.length;
+    rows.forEach((k, i) => { const y = 70 + (i + 0.6) * (190 / H); const half = 18 + (y - 40) * 0.42; for (let j = 0; j < k; j++) pts.push([100 - half + (2 * half) * ((j + 0.5) / k), y]); });
+    return pts;
+  }
+  function drawTree(t) {
+    const n = Math.ceil(total / 2) + (steal ? 2 : 0);
+    const pts = slots(Math.max(n, 8)); const full = score[t] >= pts.length;
+    const balls = pts.map(([x, y], i) => i < score[t]
+      ? `<circle class="bauble${i === score[t] - 1 && drawTree.pop === t ? ' pop' : ''}" cx="${x}" cy="${y}" r="9" fill="${COLORS[i % COLORS.length]}" stroke="#fff" stroke-width="2"/>`
+      : `<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="3 3"/>`).join('');
+    const extra = score[t] > pts.length ? `<text x="100" y="292" text-anchor="middle" font-size="18" font-weight="800" fill="#2b9348">+${score[t] - pts.length}</text>` : '';
+    $('#tree' + t).innerHTML = `<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid meet">
+      <rect x="88" y="262" width="24" height="26" fill="#8b5a2b"/>
+      <polygon points="100,38 150,110 132,110 172,175 150,175 190,262 10,262 50,175 28,175 68,110 50,110" fill="#2b9348"/>
+      <polygon points="100,6 108,26 130,26 112,38 119,58 100,46 81,58 88,38 70,26 92,26" fill="${full || score[t] > 0 && phase === 'end' ? '#ffd43b' : '#ced4da'}" stroke="#e8a400" stroke-width="2"/>
+      ${balls}${extra}</svg>`;
+    $('#score' + t).textContent = score[t];
+  }
+  function hud() {
+    [0, 1].forEach((t) => { $('#team' + t).classList.toggle('active', phase === 'play' && answering === t); drawTree(t); });
+    $('#round').textContent = phase === 'play' ? `Round ${Math.min(round + 1, total)} / ${total}` : '';
+  }
+
+  // ---------- Start ----------
+  function startScreen() {
+    phase = 'start'; score = [0, 0]; hud();
+    $('#main').innerHTML = `<div class="start">
+      <div class="task">🎄 Decorate your Christmas tree!</div>
+      <div class="rules">✔ Right answer = 1 decoration for your tree.<br>🙋 Only the player at the board answers.<br>🤫 Your team can whisper help only after “Help, please!”<br>🎁 Wrong answer? The other team can steal!</div>
+      <div class="task" style="font-size:clamp(16px,2vw,24px)">Rounds:</div>
+      <div class="choices">${[10, 14, 20].map((n) => `<button class="choice${n === total ? ' go' : ''}" data-n="${n}">${n}</button>`).join('')}</div>
+      <button class="choice go" id="startBtn" style="font-size:clamp(22px,3vw,36px)">▶ Start</button></div>`;
+    document.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { total = +b.dataset.n; startScreen(); });
+    $('#startBtn').onclick = startGame;
+  }
+  function startGame() {
+    phase = 'play'; round = 0; turn = 0; score = [0, 0];
+    // typy úkolů: vyvážené střídání; cíle bez opakování za sebou
+    qtypes = []; while (qtypes.length < total) qtypes = qtypes.concat(shuffle(TYPES)); qtypes = qtypes.slice(0, total);
+    targets = []; let pool = [];
+    for (let i = 0; i < total; i++) { if (!pool.length) pool = shuffle(W.map((x) => x.w)); targets.push(pool.pop()); }
+    question();
+  }
+
+  // ---------- Otázka ----------
+  function frame(body) {
+    $('#main').classList.remove('locked');
+    $('#main').innerHTML = `<div class="who t${answering}" id="who">${answering === turn ? '' : '🎁 Steal! '}${TEAMS[answering]}</div>` + body +
+      `<div class="msg" id="msg"></div><div class="choices" id="next"></div><div class="hint${$('#hintBtn').classList.contains('on') ? ' show' : ''}" id="hint">${hintHTML()}</div>`;
+    hud();
+  }
+  function hintHTML() {
+    if (qtypes[round] === 'code') return KEY.map(([l, s]) => `<span class="w">${s} = ${l}</span>`).join('');
+    return W.map((x) => `<span class="w">${ic(x)} ${x.w}</span>`).join('');
+  }
+  let cur = null;
+  function question() {
+    tries = 0; answering = turn;
+    let type = qtypes[round], target = targets[round];
+    if (type === 'code' && !codable.includes(target)) target = codable[Math.floor(Math.random() * codable.length)];
+    if (type === 'like' && !LIKE.some((l) => l[0] === target)) target = LIKE[Math.floor(Math.random() * LIKE.length)][0];
+    cur = { type, target, likes: Math.random() < 0.5, opts: null };
+    render();
+  }
+  function render() {
+    const { type, target } = cur; const it = byWord(target);
+    const typeBox = (ph) => `<form class="type" id="tf" autocomplete="off"><input placeholder="${ph}" autocapitalize="off" spellcheck="false"><button class="choice">OK</button></form>`;
+    if (type === 'listen' || type === 'find') {
+      if (!cur.opts) cur.opts = shuffle([it, ...pick(W, 5, [it])]);
+      frame(`<div class="task">${type === 'listen' ? '🔊 Listen and find!' : `👀 Find: <span class="word">${it.w}</span>`} <button class="say" id="sayBtn">🔊</button></div>
+        <div class="grid">${cur.opts.map((o) => `<button class="pic" data-w="${o.w}">${ic(o)}</button>`).join('')}</div>`);
+      say(it.w); $('#sayBtn').onclick = () => say(it.w);
+      document.querySelectorAll('.pic').forEach((b) => b.onclick = () => answer(b.dataset.w === it.w, b, `It's ${/^[aeiou]/i.test(it.w) ? 'an' : 'a'} ${it.w}.`));
+    } else if (type === 'what') {
+      if (level === 1) {
+        if (!cur.opts) cur.opts = shuffle([it.w, ...pick(W.map((x) => x.w), 2, [it.w])]);
+        frame(`<div class="task">❓ What's this?</div><div class="big">${ic(it)}</div>
+          <div class="choices ans">${cur.opts.map((o) => `<button class="choice" data-w="${o}">${o}</button>`).join('')}</div>`);
+        document.querySelectorAll('.ans .choice').forEach((b) => b.onclick = () => answer(b.dataset.w === it.w, b, it.w));
+      } else {
+        frame(`<div class="task">❓ What's this? Write.</div><div class="big">${ic(it)}</div>${typeBox('Write the word…')}`);
+        typed(it.w);
+      }
+    } else if (type === 'code') {
+      if (level === 1) {
+        if (!cur.opts) cur.opts = shuffle([it.w, ...pick(codable, 2, [it.w])]);
+        frame(`<div class="task">🔐 Secret code!</div>
+          <div class="key">${KEY.map(([l, s]) => `<div><b>${s}</b>${l}</div>`).join('')}</div>
+          <div class="code">${enc(it.w).map((c) => (c === ' ' ? '<i></i>' : `<span>${c}</span>`)).join('')}</div>
+          <div class="choices ans">${cur.opts.map((o) => `<button class="choice" data-w="${o}">${o}</button>`).join('')}</div>`);
+        document.querySelectorAll('.ans .choice').forEach((b) => b.onclick = () => answer(b.dataset.w === it.w, b, it.w.toUpperCase() + '!'));
+      } else {
+        frame(`<div class="task">🔐 Caesar code: go back one letter!</div><div class="abc">A ← B ← C ← D ← E … Y ← Z ← A</div>
+          <div class="code">${[...caesar(it.w)].map((c) => (c === ' ' ? '<i></i>' : `<span style="font-family:Consolas,monospace">${c}</span>`)).join('')}</div>${typeBox('Write the secret word…')}`);
+        typed(it.w);
+      }
+    } else if (type === 'like') {
+      const pl = LIKE.find((l) => l[0] === target)[1]; const likes = cur.likes;
+      const right = likes ? `I like ${pl}.` : `I don't like ${pl}.`;
+      if (!cur.opts) {
+        const o = [right, likes ? `I don't like ${pl}.` : `I like ${pl}.`];
+        if (level === 2) { const x = pick(LIKE.filter((l) => l[0] !== target), 1)[0][1]; o.push(likes ? `I like ${x}.` : `I don't like ${x}.`, likes ? `I likes ${pl}.` : `I doesn't like ${pl}.`); }
+        cur.opts = shuffle(o);
+      }
+      frame(`<div class="task">😀 Look and say.</div><div class="big">${ic(it)}<span class="face">${likes ? '😀' : '☹️'}</span></div>
+        <div class="choices ans">${cur.opts.map((o) => `<button class="choice" data-s="${o}">${o}</button>`).join('')}</div>`);
+      document.querySelectorAll('.ans .choice').forEach((b) => b.onclick = () => answer(b.dataset.s === right, b, right));
+    }
+  }
+  function typed(ans) {
+    const f = $('#tf'); const inp = f.querySelector('input'); inp.focus();
+    f.onsubmit = (e) => { e.preventDefault(); const v = norm(inp.value); if (!v) return; const ok = v === norm(ans); inp.style.borderColor = ok ? 'var(--accent)' : 'var(--bad)'; answer(ok, null, ans, `(${firstLetters(ans)})`); };
+  }
+  function msg(t, ok) { const m = $('#msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'no'); }
+  function nextBtn(label = 'Next ▶') {
+    $('#main').classList.add('locked');
+    const last = round >= total - 1;
+    $('#next').innerHTML = `<button class="choice go" id="nextBtn">${last ? '🏁 Finish' : label}</button>`;
+    $('#nextBtn').onclick = () => { round++; turn = 1 - turn; if (round >= total) finish(); else question(); };
+  }
+  function answer(ok, el, solution, help = '') {
+    if (ok) {
+      if (el) el.classList.add('ok');
+      score[answering]++; drawTree.pop = answering; hud(); drawTree.pop = -1;
+      say(solution.startsWith('I ') ? solution : 'Yes! ' + solution);
+      msg(`🎄 ${TEAMS[answering]}: +1 decoration! ${solution}`, true);
+      nextBtn();
+      return;
+    }
+    if (el) el.classList.add('no');
+    tries++;
+    if (steal && answering === turn) {
+      answering = 1 - turn; $('#main').classList.add('locked'); msg(`✗ Oh no! 🎁 ${TEAMS[answering]} – steal!`, false);
+      setTimeout(() => { const keep = $('#msg').textContent; render(); msg(keep, false); }, 900);
+    } else if (!steal && tries < 2) {
+      msg('✗ Try again! ' + help, false);
+    } else {
+      msg(`✗ The answer is: ${solution}`, false); say(solution);
+      document.querySelectorAll('.pic').forEach((p) => { if (p.dataset.w === cur.target) p.classList.add('ok'); });
+      document.querySelectorAll('.ans .choice').forEach((b) => { if (b.dataset.w === cur.target || b.dataset.s === solution) b.classList.add('ok'); });
+      nextBtn();
+    }
+  }
+  function finish() {
+    phase = 'end'; hud();
+    const [a, b] = score; const win = a === b ? -1 : a > b ? 0 : 1;
+    $('#main').innerHTML = `<div class="end">${win < 0 ? '🤝 Both teams win!' : `🏆 ${TEAMS[win]} wins!`}<br>${a} : ${b}<br><span style="color:var(--red)">Merry Christmas! 🎄</span></div>
+      <div class="choices"><button class="choice go" id="again">↻ Play again</button></div>`;
+    say(win < 0 ? 'Both teams win! Merry Christmas!' : `${TEAMS[win]} wins! Merry Christmas!`);
+    $('#again').onclick = startScreen;
+  }
+
+  document.querySelectorAll('[data-level]').forEach((b) => b.onclick = () => {
+    level = +b.dataset.level; document.querySelectorAll('[data-level]').forEach((x) => x.classList.toggle('on', x === b));
+    if (phase === 'play' && !$('#main').classList.contains('locked')) { cur.opts = null; render(); }
+  });
+  $('#hintBtn').onclick = () => { $('#hintBtn').classList.toggle('on'); const h = $('#hint'); if (h) h.classList.toggle('show', $('#hintBtn').classList.contains('on')); };
+  $('#stealBtn').onclick = () => { steal = !steal; $('#stealBtn').classList.toggle('on', steal); hud(); };
+  $('#voiceBtn').onclick = () => { voice = !voice; $('#voiceBtn').classList.toggle('on', voice); $('#voiceBtn').textContent = voice ? '🔊' : '🔇'; if (!voice) speechSynthesis.cancel(); };
+
+  const cv = $('#snow'), cx = cv.getContext('2d'); let flakes = [];
+  function size() { cv.width = innerWidth; cv.height = innerHeight; flakes = Array.from({ length: 60 }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: 1 + Math.random() * 3, v: .3 + Math.random() * .8 })); }
+  addEventListener('resize', size); size();
+  (function snow() { cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = 'rgba(160,190,210,.55)'; for (const f of flakes) { f.y += f.v; f.x += Math.sin(f.y / 30) * .3; if (f.y > cv.height) { f.y = -5; f.x = Math.random() * cv.width; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill(); } requestAnimationFrame(snow); })();
+
+  window.__teams = { get state() { return { phase, round, turn, answering, score, total, cur, codable, level, steal }; }, startGame, startScreen };
+  startScreen();
+})();
+</script>
+</body>
+</html>
